@@ -3,7 +3,6 @@ package dev.blanc.modules;
 import dev.blanc.Hud;
 import dev.blanc.Logo;
 import dev.blanc.Module;
-import net.minecraft.client.GraphicsStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.gui.GuiGraphics;
@@ -242,7 +241,6 @@ public final class Modules {
         private Double eds;
         private Boolean shadows;
         private ParticleStatus particles;
-        private GraphicsStatus gfx;
 
         public FpsBoost() {
             super("FPS Boost", "Fast graphics, fewer particles and shadows for more FPS.", PERFORMANCE);
@@ -264,8 +262,6 @@ public final class Modules {
             if (blend > 1) o.biomeBlendRadius().set(1);
             particles = o.particles().get();
             if (particles == ParticleStatus.ALL) o.particles().set(ParticleStatus.DECREASED);
-            gfx = o.graphicsMode().get();
-            if (gfx != GraphicsStatus.FAST) o.graphicsMode().set(GraphicsStatus.FAST);
             applied = true;
         }
 
@@ -278,7 +274,6 @@ public final class Modules {
             o.entityShadows().set(shadows);
             o.biomeBlendRadius().set(blend);
             o.particles().set(particles);
-            o.graphicsMode().set(gfx);
             applied = false;
         }
     }
