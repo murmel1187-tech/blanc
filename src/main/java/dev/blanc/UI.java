@@ -13,6 +13,13 @@ public final class UI {
         g.fill(x + 1, y + 1, x + w - 1, y + h - 1, fill);
     }
 
+    /** Black gradient with a faint rotating yin-yang (used by Blanc screens). */
+    public static void background(GuiGraphics g, int w, int h) {
+        g.fillGradient(0, 0, w, h, 0xFF000000, 0xFF181818);
+        double t = (System.currentTimeMillis() % 3_600_000L) / 1000.0;
+        Logo.draw(g, w / 2, h / 2, Math.min(w, h) * 45 / 100, 2, t * 0.12, 0x16FFFFFF, 0x70000000);
+    }
+
     public static boolean in(int mx, int my, int x, int y, int w, int h) {
         return mx >= x && mx < x + w && my >= y && my < y + h;
     }

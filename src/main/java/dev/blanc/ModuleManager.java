@@ -33,6 +33,8 @@ public final class ModuleManager {
         // Render
         MODULES.add(new Modules.Fullbright());
         MODULES.add(new Modules.Zoom());
+        // Performance
+        MODULES.add(new Modules.FpsBoost());
         Config.load();
     }
 

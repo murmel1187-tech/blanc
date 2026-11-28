@@ -5,7 +5,7 @@ import net.minecraft.client.gui.GuiGraphics;
 
 public abstract class Module {
     public enum Category {
-        HUD("HUD"), PLAYER("PLAYER"), RENDER("RENDER");
+        HUD("HUD"), PLAYER("PLAYER"), RENDER("RENDER"), PERFORMANCE("PERF");
         public final String label;
         Category(String label) { this.label = label; }
     }
@@ -49,7 +49,7 @@ public abstract class Module {
     public boolean isEnabled() { return enabled; }
 
     /** Used when loading the config (no hooks, no save). */
-    void loadEnabled(boolean e) { this.enabled = e; }
+    public void loadEnabled(boolean e) { this.enabled = e; }
 
     public void setEnabled(boolean e) {
         if (enabled == e) return;

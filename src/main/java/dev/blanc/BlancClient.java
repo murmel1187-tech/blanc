@@ -21,9 +21,15 @@ public class BlancClient implements ClientModInitializer {
         KeyMapping openKey = KeyBindingHelper.registerKeyBinding(
                 new KeyMapping("key.blanc.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
 
+        KeyMapping editKey = KeyBindingHelper.registerKeyBinding(
+                new KeyMapping("key.blanc.hudeditor", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_CONTROL, category));
+
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (openKey.consumeClick()) {
                 if (mc.screen == null) mc.setScreen(new BlancScreen(null));
+            }
+            while (editKey.consumeClick()) {
+                if (mc.screen == null && mc.level != null) mc.setScreen(new HudEditorScreen(null));
             }
             ModuleManager.tick(mc);
         });

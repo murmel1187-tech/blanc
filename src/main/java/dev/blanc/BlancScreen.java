@@ -74,10 +74,10 @@ public class BlancScreen extends Screen {
 
         int tx = px + 10, ty = py + 42;
         addTab(tx, ty, "ALL", null);
-        tx += 64;
+        tx += 62;
         for (Module.Category c : Module.Category.values()) {
             addTab(tx, ty, c.label, c);
-            tx += 64;
+            tx += 62;
         }
         if (minecraft.level != null) {
             int ex = px + PW - 10 - 100;
@@ -117,8 +117,8 @@ public class BlancScreen extends Screen {
     }
 
     private void addTab(int x, int y, String label, Module.Category c) {
-        cells.add(new Cell(x, y, 60, 16, label, null, filter == c));
-        addDyn(x, y, 60, 16, () -> { filter = c; page = 0; dirty = true; });
+        cells.add(new Cell(x, y, 58, 16, label, null, filter == c));
+        addDyn(x, y, 58, 16, () -> { filter = c; page = 0; dirty = true; });
     }
 
     @Override

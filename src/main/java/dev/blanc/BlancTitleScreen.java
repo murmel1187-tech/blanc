@@ -62,7 +62,7 @@ public class BlancTitleScreen extends PollScreen {
         if (pressed) {
             if (h0) minecraft.setScreen(new SelectWorldScreen(this));
             else if (h1) minecraft.setScreen(new JoinMultiplayerScreen(this));
-            else if (h2) minecraft.setScreen(new BlancScreen(this));
+            else if (h2) minecraft.setScreen(new ModManagerScreen(this));
             else if (h3) minecraft.setScreen(new OptionsScreen(this, minecraft.options));
             else if (h4) minecraft.stop();
         }

@@ -3,7 +3,9 @@ package dev.blanc.modules;
 import dev.blanc.Hud;
 import dev.blanc.Logo;
 import dev.blanc.Module;
+import net.minecraft.client.GraphicsStatus;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -229,6 +231,55 @@ public final class Modules {
         }
         @Override public void onDisable(Minecraft mc) {
             if (prev != null) { mc.options.fov().set(prev); prev = null; }
+        }
+    }
+
+    // ---------------- Performance ----------------
+
+    public static class FpsBoost extends Module {
+        private boolean applied;
+        private Integer rd, sd, blend;
+        private Double eds;
+        private Boolean shadows;
+        private ParticleStatus particles;
+        private GraphicsStatus gfx;
+
+        public FpsBoost() {
+            super("FPS Boost", "Fast graphics, fewer particles and shadows for more FPS.", PERFORMANCE);
+            loadEnabled(true); // on by default
+        }
+
+        @Override public void tick(Minecraft mc) {
+            if (applied) return;
+            var o = mc.options;
+            rd = o.renderDistance().get();
+            if (rd > 12) o.renderDistance().set(12);
+            sd = o.simulationDistance().get();
+            if (sd > 8) o.simulationDistance().set(8);
+            eds = o.entityDistanceScaling().get();
+            if (eds > 0.75) o.entityDistanceScaling().set(0.75);
+            shadows = o.entityShadows().get();
+            o.entityShadows().set(false);
+            blend = o.biomeBlendRadius().get();
+            if (blend > 1) o.biomeBlendRadius().set(1);
+            particles = o.particles().get();
+            if (particles == ParticleStatus.ALL) o.particles().set(ParticleStatus.DECREASED);
+            gfx = o.graphicsMode().get();
+            if (gfx != GraphicsStatus.FAST) o.graphicsMode().set(GraphicsStatus.FAST);
+            applied = true;
+        }
+
+        @Override public void onDisable(Minecraft mc) {
+            if (!applied) return;
+            var o = mc.options;
+            o.renderDistance().set(rd);
+            o.simulationDistance().set(sd);
+            o.entityDistanceScaling().set(eds);
+            o.entityShadows().set(shadows);
+            o.biomeBlendRadius().set(blend);
+            o.particles().set(particles);
+            o.graphicsMode().set(gfx);
+            applied = false;
         }
     }
 }
