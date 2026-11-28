@@ -1,5 +1,7 @@
 package dev.blanc.modules;
 
+import dev.blanc.Hud;
+import dev.blanc.Logo;
 import dev.blanc.Module;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -12,6 +14,8 @@ import net.minecraft.world.item.Items;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 import static dev.blanc.Module.Category.*;
@@ -19,18 +23,22 @@ import static dev.blanc.Module.Category.*;
 public final class Modules {
     private Modules() {}
 
-    private static final int WHITE = 0xFFFFFFFF;
-    private static final int BLACK = 0xFF000000;
+    private static void outline(GuiGraphics g, int x, int y, int w, int h, int c) {
+        g.fill(x, y, x + w, y + 1, c);
+        g.fill(x, y + h - 1, x + w, y + h, c);
+        g.fill(x, y, x + 1, y + h, c);
+        g.fill(x + w - 1, y, x + w, y + h, c);
+    }
 
     // ---------------- HUD text modules ----------------
 
     public static class Fps extends Module {
-        public Fps() { super("FPS", "Shows your current frames per second.", HUD); }
+        public Fps() { super("FPS", "Shows your current frames per second.", HUD); at(0.01f, 0.01f); }
         @Override public String hudLine(Minecraft mc) { return "FPS: " + mc.getFps(); }
     }
 
     public static class Ping extends Module {
-        public Ping() { super("Ping", "Shows your latency to the server.", HUD); }
+        public Ping() { super("Ping", "Shows your latency to the server.", HUD); at(0.01f, 0.06f); }
         @Override public String hudLine(Minecraft mc) {
             if (mc.player == null || mc.getConnection() == null) return null;
             var info = mc.getConnection().getPlayerInfo(mc.player.getUUID());
@@ -39,7 +47,7 @@ public final class Modules {
     }
 
     public static class Coordinates extends Module {
-        public Coordinates() { super("Coordinates", "Shows your XYZ position.", HUD); }
+        public Coordinates() { super("Coordinates", "Shows your XYZ position.", HUD); at(0.01f, 0.11f); }
         @Override public String hudLine(Minecraft mc) {
             if (mc.player == null) return null;
             return String.format(Locale.ROOT, "XYZ: %.1f / %.1f / %.1f", mc.player.getX(), mc.player.getY(), mc.player.getZ());
@@ -47,7 +55,7 @@ public final class Modules {
     }
 
     public static class Direction extends Module {
-        public Direction() { super("Direction", "Shows which way you are facing.", HUD); }
+        public Direction() { super("Direction", "Shows which way you are facing.", HUD); at(0.01f, 0.16f); }
         @Override public String hudLine(Minecraft mc) {
             if (mc.player == null) return null;
             String s = mc.player.getDirection().getSerializedName();
@@ -56,7 +64,7 @@ public final class Modules {
     }
 
     public static class Speed extends Module {
-        public Speed() { super("Speed", "Shows your speed in blocks per second.", HUD); }
+        public Speed() { super("Speed", "Shows your speed in blocks per second.", HUD); at(0.01f, 0.21f); }
         @Override public String hudLine(Minecraft mc) {
             if (mc.player == null) return null;
             double dx = mc.player.getX() - mc.player.xo, dz = mc.player.getZ() - mc.player.zo;
@@ -66,12 +74,12 @@ public final class Modules {
 
     public static class Clock extends Module {
         private static final DateTimeFormatter F = DateTimeFormatter.ofPattern("HH:mm:ss");
-        public Clock() { super("Clock", "Shows the real-world time.", HUD); }
+        public Clock() { super("Clock", "Shows the real-world time.", HUD); at(0.01f, 0.26f); }
         @Override public String hudLine(Minecraft mc) { return "Time: " + LocalTime.now().format(F); }
     }
 
     public static class MemoryUsage extends Module {
-        public MemoryUsage() { super("Memory", "Shows used / max RAM of the game.", HUD); }
+        public MemoryUsage() { super("Memory", "Shows used / max RAM of the game.", HUD); at(0.01f, 0.31f); }
         @Override public String hudLine(Minecraft mc) {
             Runtime r = Runtime.getRuntime();
             long used = (r.totalMemory() - r.freeMemory()) / 1048576L;
@@ -80,7 +88,7 @@ public final class Modules {
     }
 
     public static class ItemCounter extends Module {
-        public ItemCounter() { super("Item Counter", "Counts totems, crystals, pearls and golden apples.", HUD); }
+        public ItemCounter() { super("Item Counter", "Counts totems, crystals, pearls and golden apples.", HUD); at(0.01f, 0.36f); }
         private static int count(Inventory inv, Item item) {
             int n = 0;
             for (int i = 0; i < inv.getContainerSize(); i++) {
@@ -99,73 +107,83 @@ public final class Modules {
         }
     }
 
-    // ---------------- HUD custom render ----------------
+    // ---------------- HUD custom draw ----------------
 
     public static class Keystrokes extends Module {
-        public Keystrokes() { super("Keystrokes", "Shows WASD and jump as keys on screen.", HUD); }
+        public Keystrokes() { super("Keystrokes", "Shows WASD and jump as keys on screen.", HUD); at(0.01f, 0.5f); }
 
         private void key(GuiGraphics g, Minecraft mc, int x, int y, int w, int h, String label, boolean down) {
-            g.fill(x, y, x + w, y + h, WHITE);
-            g.fill(x + 1, y + 1, x + w - 1, y + h - 1, down ? WHITE : 0xC0000000);
-            int tw = mc.font.width(label);
-            g.drawString(mc.font, label, x + (w - tw) / 2, y + (h - 8) / 2, down ? BLACK : WHITE, false);
+            int tc = 0xFF000000 | style.textColor;
+            if (down) g.fill(x, y, x + w, y + h, tc);
+            else {
+                if (style.bg) g.fill(x, y, x + w, y + h, Hud.argb(style.bgAlpha, style.bgColor));
+                outline(g, x, y, w, h, tc);
+            }
+            int lc = down ? (0xFF000000 | style.bgColor) : tc;
+            g.drawString(mc.font, label, x + (w - mc.font.width(label)) / 2, y + (h - 8) / 2, lc, false);
         }
 
-        @Override public void render(GuiGraphics g, Minecraft mc) {
-            int x = 6, y = g.guiHeight() / 2 - 24, s = 20, gap = 2;
+        @Override public void draw(GuiGraphics g, Minecraft mc) {
+            int s = 20, gap = 2;
+            w = 3 * s + 2 * gap;
+            h = 2 * (s + gap) + 12;
             var o = mc.options;
-            key(g, mc, x + s + gap, y, s, s, "W", o.keyUp.isDown());
-            key(g, mc, x, y + s + gap, s, s, "A", o.keyLeft.isDown());
-            key(g, mc, x + s + gap, y + s + gap, s, s, "S", o.keyDown.isDown());
-            key(g, mc, x + 2 * (s + gap), y + s + gap, s, s, "D", o.keyRight.isDown());
-            key(g, mc, x, y + 2 * (s + gap), 3 * s + 2 * gap, 12, "SPACE", o.keyJump.isDown());
+            key(g, mc, s + gap, 0, s, s, "W", o.keyUp.isDown());
+            key(g, mc, 0, s + gap, s, s, "A", o.keyLeft.isDown());
+            key(g, mc, s + gap, s + gap, s, s, "S", o.keyDown.isDown());
+            key(g, mc, 2 * (s + gap), s + gap, s, s, "D", o.keyRight.isDown());
+            key(g, mc, 0, 2 * (s + gap), w, 12, "SPACE", o.keyJump.isDown());
         }
     }
 
     public static class ArmorHud extends Module {
-        public ArmorHud() { super("Armor HUD", "Shows your armor and its durability on screen.", HUD); }
-        @Override public void render(GuiGraphics g, Minecraft mc) {
-            if (mc.player == null) return;
+        public ArmorHud() { super("Armor HUD", "Shows your armor and its durability on screen.", HUD); at(0.96f, 0.55f); }
+        @Override public void draw(GuiGraphics g, Minecraft mc) {
+            w = 18; h = 72;
+            if (style.bg) g.fill(0, 0, w, h, Hud.argb(style.bgAlpha, style.bgColor));
             EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-            int x = g.guiWidth() - 22;
-            int y = g.guiHeight() - 24 - 4 * 18;
             for (int i = 0; i < slots.length; i++) {
-                ItemStack st = mc.player.getItemBySlot(slots[i]);
-                if (st.isEmpty()) continue;
-                g.renderItem(st, x, y + i * 18);
-                g.renderItemDecorations(mc.font, st, x, y + i * 18);
+                ItemStack st = mc.player == null ? ItemStack.EMPTY : mc.player.getItemBySlot(slots[i]);
+                if (st.isEmpty()) {
+                    if (Hud.editing) outline(g, 1, i * 18 + 1, 16, 16, 0x55FFFFFF);
+                    continue;
+                }
+                g.renderItem(st, 1, i * 18 + 1);
+                g.renderItemDecorations(mc.font, st, 1, i * 18 + 1);
             }
         }
     }
 
     public static class PotionHud extends Module {
-        public PotionHud() { super("Potion HUD", "Lists your active effects with their time left.", HUD); }
-        @Override public void render(GuiGraphics g, Minecraft mc) {
-            if (mc.player == null) return;
-            int y = g.guiHeight() / 2 - 24;
-            for (MobEffectInstance e : mc.player.getActiveEffects()) {
-                String name = e.getEffect().value().getDisplayName().getString() + " " + (e.getAmplifier() + 1);
-                String time;
-                if (e.isInfiniteDuration()) time = "inf";
-                else { int s = e.getDuration() / 20; time = String.format(Locale.ROOT, "%d:%02d", s / 60, s % 60); }
-                String line = name + "  " + time;
-                int w = mc.font.width(line);
-                int x = g.guiWidth() - w - 12;
-                g.fill(x - 4, y - 1, x + w + 4, y + 10, 0x90000000);
-                g.fill(x + w + 3, y - 1, x + w + 4, y + 10, WHITE);
-                g.drawString(mc.font, line, x, y, WHITE, false);
-                y += 12;
+        public PotionHud() { super("Potion HUD", "Lists your active effects with their time left.", HUD); at(0.85f, 0.4f); }
+        @Override public void draw(GuiGraphics g, Minecraft mc) {
+            List<String> lines = new ArrayList<>();
+            if (mc.player != null) {
+                for (MobEffectInstance e : mc.player.getActiveEffects()) {
+                    String name = e.getEffect().value().getDisplayName().getString() + " " + (e.getAmplifier() + 1);
+                    String time;
+                    if (e.isInfiniteDuration()) time = "inf";
+                    else { int s = e.getDuration() / 20; time = String.format(Locale.ROOT, "%d:%02d", s / 60, s % 60); }
+                    lines.add(name + "  " + time);
+                }
             }
+            if (lines.isEmpty()) {
+                if (!Hud.editing) { w = 0; h = 0; return; }
+                lines.add("Potion HUD");
+            }
+            Hud.drawLines(g, mc, this, lines.toArray(new String[0]));
         }
     }
 
     public static class Watermark extends Module {
-        public Watermark() { super("Watermark", "Blanc logo and name in the top right corner.", HUD); }
-        @Override public void render(GuiGraphics g, Minecraft mc) {
-            int w = g.guiWidth();
-            dev.blanc.Logo.draw(g, w - 14, 14, 8);
+        public Watermark() { super("Watermark", "Blanc logo and name on your screen.", HUD); at(0.9f, 0.01f); }
+        @Override public void draw(GuiGraphics g, Minecraft mc) {
             String t = "BLANC";
-            g.drawString(mc.font, t, w - 26 - mc.font.width(t), 10, WHITE, false);
+            w = 21 + mc.font.width(t) + 5;
+            h = 20;
+            if (style.bg) g.fill(0, 0, w, h, Hud.argb(style.bgAlpha, style.bgColor));
+            Logo.draw(g, 10, 10, 7);
+            g.drawString(mc.font, t, 21, 6, 0xFF000000 | style.textColor, false);
         }
     }
 

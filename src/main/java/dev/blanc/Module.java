@@ -10,9 +10,28 @@ public abstract class Module {
         Category(String label) { this.label = label; }
     }
 
+    /** Per-mod HUD settings. x/y are fractions of the screen (0..1). */
+    public static final class Style {
+        public float x, y, defX, defY;
+        public float scale = 1.0f;
+        public boolean bg = true;
+        public int bgAlpha = 150;
+        public int bgColor = 0x000000;
+        public int textColor = 0xFFFFFF;
+
+        public void resetPos() { x = defX; y = defY; }
+        public void resetAll() {
+            resetPos();
+            scale = 1.0f; bg = true; bgAlpha = 150; bgColor = 0x000000; textColor = 0xFFFFFF;
+        }
+    }
+
     public final String name;
     public final String description;
     public final Category category;
+    public final Style style = new Style();
+    /** Unscaled size of the element, measured by the last draw() call. */
+    public int w, h;
     private boolean enabled;
 
     protected Module(String name, String description, Category category) {
@@ -21,6 +40,12 @@ public abstract class Module {
         this.category = category;
     }
 
+    protected void at(float x, float y) {
+        style.x = style.defX = x;
+        style.y = style.defY = y;
+    }
+
+    public boolean isHud() { return category == Category.HUD; }
     public boolean isEnabled() { return enabled; }
 
     /** Used when loading the config (no hooks, no save). */
@@ -39,9 +64,14 @@ public abstract class Module {
     public void onDisable(Minecraft mc) {}
     public void tick(Minecraft mc) {}
 
-    /** Text line(s) for the top-left info stack. Separate lines with \n. */
+    /** Text for simple text modules. Separate lines with \n. */
     public String hudLine(Minecraft mc) { return null; }
 
-    /** Custom HUD drawing. */
-    public void render(GuiGraphics g, Minecraft mc) {}
+    /** Draws the element at (0,0). Must set w and h. */
+    public void draw(GuiGraphics g, Minecraft mc) {
+        String t = hudLine(mc);
+        if (t == null && Hud.editing) t = name;
+        if (t == null) { w = 0; h = 0; return; }
+        Hud.drawLines(g, mc, this, t.split("\n"));
+    }
 }

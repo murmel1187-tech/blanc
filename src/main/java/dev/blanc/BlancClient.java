@@ -6,7 +6,9 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 
@@ -21,13 +23,22 @@ public class BlancClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (openKey.consumeClick()) {
-                if (mc.screen == null) mc.setScreen(new BlancScreen());
+                if (mc.screen == null) mc.setScreen(new BlancScreen(null));
             }
             ModuleManager.tick(mc);
         });
 
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("blanc", "hud"),
                 (graphics, tickCounter) -> Hud.render(graphics));
+
+        // Replace the vanilla title screen with the Blanc one
+        ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
+            if (screen instanceof TitleScreen) {
+                client.execute(() -> {
+                    if (client.screen instanceof TitleScreen) client.setScreen(new BlancTitleScreen());
+                });
+            }
+        });
 
         ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> ModuleManager.shutdown());
     }
