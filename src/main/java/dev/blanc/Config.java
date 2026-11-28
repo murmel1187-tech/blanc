@@ -9,6 +9,8 @@ import net.fabricmc.loader.api.FabricLoader;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public final class Config {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -18,6 +20,7 @@ public final class Config {
         public Float x, y, scale;
         public Boolean bg;
         public Integer bgAlpha, bgColor, textColor;
+        public Map<String, Float> values;
     }
 
     private static Path path() { return FabricLoader.getInstance().getConfigDir().resolve("blanc.json"); }
@@ -43,6 +46,11 @@ public final class Config {
                 if (s.bgAlpha != null) st.bgAlpha = s.bgAlpha;
                 if (s.bgColor != null) st.bgColor = s.bgColor;
                 if (s.textColor != null) st.textColor = s.textColor;
+                if (s.values != null) {
+                    for (Map.Entry<String, Float> en : s.values.entrySet()) {
+                        if (en.getValue() != null && m.values.containsKey(en.getKey())) m.values.put(en.getKey(), en.getValue());
+                    }
+                }
             }
         } catch (Exception e) {
             System.err.println("[Blanc] Could not load config: " + e);
@@ -60,6 +68,7 @@ public final class Config {
                     s.bg = m.style.bg; s.bgAlpha = m.style.bgAlpha;
                     s.bgColor = m.style.bgColor; s.textColor = m.style.textColor;
                 }
+                if (!m.values.isEmpty()) s.values = new LinkedHashMap<>(m.values);
                 root.add(m.name, GSON.toJsonTree(s));
             }
             Files.writeString(path(), GSON.toJson(root));

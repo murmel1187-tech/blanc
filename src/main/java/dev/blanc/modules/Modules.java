@@ -88,22 +88,16 @@ public final class Modules {
     }
 
     public static class ItemCounter extends Module {
-        public ItemCounter() { super("Item Counter", "Counts totems, crystals, pearls and golden apples.", HUD); at(0.01f, 0.36f); }
-        private static int count(Inventory inv, Item item) {
-            int n = 0;
-            for (int i = 0; i < inv.getContainerSize(); i++) {
-                ItemStack s = inv.getItem(i);
-                if (s.is(item)) n += s.getCount();
-            }
-            return n;
-        }
+        public ItemCounter() { super("Totem Counter", "Counts the totems of undying in your inventory.", HUD); at(0.01f, 0.36f); }
         @Override public String hudLine(Minecraft mc) {
             if (mc.player == null) return null;
             Inventory inv = mc.player.getInventory();
-            return "Totems " + count(inv, Items.TOTEM_OF_UNDYING)
-                    + " | Crystals " + count(inv, Items.END_CRYSTAL)
-                    + " | Pearls " + count(inv, Items.ENDER_PEARL)
-                    + " | Apples " + count(inv, Items.GOLDEN_APPLE);
+            int n = 0;
+            for (int i = 0; i < inv.getContainerSize(); i++) {
+                ItemStack st = inv.getItem(i);
+                if (st.is(Items.TOTEM_OF_UNDYING)) n += st.getCount();
+            }
+            return "Totems: " + n;
         }
     }
 
@@ -187,23 +181,6 @@ public final class Modules {
         }
     }
 
-    // ---------------- Player ----------------
-
-    public static class AutoSprint extends Module {
-        private boolean forced;
-        public AutoSprint() { super("Auto Sprint", "Sprints automatically while you walk forward.", PLAYER); }
-        @Override public void tick(Minecraft mc) {
-            if (mc.player == null) return;
-            boolean want = mc.options.keyUp.isDown() && !mc.player.isShiftKeyDown()
-                    && !mc.player.horizontalCollision && !mc.player.isUsingItem();
-            if (want) { mc.options.keySprint.setDown(true); forced = true; }
-            else if (forced) { mc.options.keySprint.setDown(false); forced = false; }
-        }
-        @Override public void onDisable(Minecraft mc) {
-            if (forced) { mc.options.keySprint.setDown(false); forced = false; }
-        }
-    }
-
     // ---------------- Render ----------------
 
     public static class Fullbright extends Module {
@@ -220,15 +197,41 @@ public final class Modules {
     }
 
     public static class Zoom extends Module {
-        private Integer prev;
-        public Zoom() { super("Zoom", "Zooms in permanently (FOV 30). Toggle it on and off.", RENDER); }
-        @Override public void tick(Minecraft mc) {
-            var fov = mc.options.fov();
-            if (prev == null) prev = fov.get();
-            if (fov.get() != 30) fov.set(30);
+        private float cur, base;
+        private boolean active;
+        private long last = System.nanoTime();
+
+        public Zoom() {
+            super("Zoom", "Hold the zoom key (default C, see Controls) to zoom in smoothly.", RENDER);
+            setting("fov", "Zoom FOV", 10, 60, 30);
+            setting("speed", "Zoom speed", 2, 30, 12);
         }
+
+        @Override public void frame(Minecraft mc) {
+            long now = System.nanoTime();
+            float dt = Math.min(0.1f, (now - last) / 1.0e9f);
+            last = now;
+            var opt = mc.options.fov();
+            boolean hold = dev.blanc.BlancClient.zoomKey != null && dev.blanc.BlancClient.zoomKey.isDown() && mc.screen == null;
+            if (!active) {
+                if (!hold) return;
+                base = opt.get();
+                cur = base;
+                active = true;
+            }
+            float target = hold ? val("fov") : base;
+            cur += (target - cur) * (1f - (float) Math.exp(-val("speed") * dt));
+            if (!hold && Math.abs(cur - base) < 0.5f) {
+                opt.set((int) base);
+                active = false;
+                return;
+            }
+            int v = Math.round(cur);
+            if (opt.get() != v) opt.set(v);
+        }
+
         @Override public void onDisable(Minecraft mc) {
-            if (prev != null) { mc.options.fov().set(prev); prev = null; }
+            if (active) { mc.options.fov().set((int) base); active = false; }
         }
     }
 

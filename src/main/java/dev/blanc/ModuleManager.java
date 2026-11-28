@@ -28,8 +28,6 @@ public final class ModuleManager {
         MODULES.add(new Modules.ArmorHud());
         MODULES.add(new Modules.PotionHud());
         MODULES.add(new Modules.Watermark());
-        // Player
-        MODULES.add(new Modules.AutoSprint());
         // Render
         MODULES.add(new Modules.Fullbright());
         MODULES.add(new Modules.Zoom());
@@ -40,6 +38,11 @@ public final class ModuleManager {
 
     public static void tick(Minecraft mc) {
         for (Module m : MODULES) if (m.isEnabled()) m.tick(mc);
+        frame(mc);
+    }
+
+    public static void frame(Minecraft mc) {
+        for (Module m : MODULES) if (m.isEnabled()) m.frame(mc);
     }
 
     /** Restores vanilla values (gamma, fov) when the game closes. */

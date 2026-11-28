@@ -13,6 +13,8 @@ import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 public class BlancClient implements ClientModInitializer {
+    public static KeyMapping zoomKey;
+
     @Override
     public void onInitializeClient() {
         ModuleManager.init();
@@ -23,6 +25,9 @@ public class BlancClient implements ClientModInitializer {
 
         KeyMapping editKey = KeyBindingHelper.registerKeyBinding(
                 new KeyMapping("key.blanc.hudeditor", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_CONTROL, category));
+
+        zoomKey = KeyBindingHelper.registerKeyBinding(
+                new KeyMapping("key.blanc.zoom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (openKey.consumeClick()) {

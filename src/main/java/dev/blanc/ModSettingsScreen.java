@@ -74,7 +74,7 @@ public class ModSettingsScreen extends PollScreen {
     public void render(GuiGraphics g, int mx, int my, float delta) {
         poll();
         boolean hud = m.isHud();
-        int pw = 320, ph = hud ? 300 : 110;
+        int pw = 320, ph = hud ? 300 : 110 + 24 * m.settings.size();
         int px = (width - pw) / 2, py = (height - ph) / 2;
 
         g.fill(0, 0, width, height, 0xB0000000);
@@ -89,7 +89,14 @@ public class ModSettingsScreen extends PollScreen {
         y += 24;
 
         if (!hud) {
-            g.drawString(font, "This mod has no further settings.", x, y + 6, UI.GRAY, false);
+            if (m.settings.isEmpty()) g.drawString(font, "This mod has no further settings.", x, y + 6, UI.GRAY, false);
+            int sid = 10;
+            for (Module.Setting s : m.settings) {
+                float v = m.values.getOrDefault(s.key(), s.def());
+                v = slider(g, sid++, x, y, w, s.label(), v, s.min(), s.max(), String.valueOf(Math.round(v)), mx, my);
+                m.values.put(s.key(), (float) Math.round(v));
+                y += 24;
+            }
         } else {
             Module.Style st = m.style;
 

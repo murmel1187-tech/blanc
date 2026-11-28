@@ -28,6 +28,7 @@ public final class Hud {
 
     public static void render(GuiGraphics g) {
         Minecraft mc = Minecraft.getInstance();
+        ModuleManager.frame(mc);
         if (mc.options.hideGui || mc.player == null) return;
         if (mc.screen instanceof HudEditorScreen || mc.screen instanceof ModSettingsScreen) return;
         for (Module m : ModuleManager.all()) {

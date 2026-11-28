@@ -3,9 +3,14 @@ package dev.blanc;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 public abstract class Module {
     public enum Category {
-        HUD("HUD"), PLAYER("PLAYER"), RENDER("RENDER"), PERFORMANCE("PERF");
+        HUD("HUD"), RENDER("RENDER"), PERFORMANCE("PERF");
         public final String label;
         Category(String label) { this.label = label; }
     }
@@ -29,7 +34,11 @@ public abstract class Module {
     public final String name;
     public final String description;
     public final Category category;
+    public record Setting(String key, String label, float min, float max, float def) {}
+
     public final Style style = new Style();
+    public final List<Setting> settings = new ArrayList<>();
+    public final Map<String, Float> values = new LinkedHashMap<>();
     /** Unscaled size of the element, measured by the last draw() call. */
     public int w, h;
     private boolean enabled;
@@ -39,6 +48,16 @@ public abstract class Module {
         this.description = description;
         this.category = category;
     }
+
+    protected void setting(String key, String label, float min, float max, float def) {
+        settings.add(new Setting(key, label, min, max, def));
+        values.put(key, def);
+    }
+
+    public float val(String key) { return values.getOrDefault(key, 0f); }
+
+    /** Called every frame (and every tick) while the mod is enabled. */
+    public void frame(Minecraft mc) {}
 
     protected void at(float x, float y) {
         style.x = style.defX = x;
