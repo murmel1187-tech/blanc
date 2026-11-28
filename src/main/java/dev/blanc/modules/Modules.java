@@ -4,7 +4,6 @@ import dev.blanc.Hud;
 import dev.blanc.Logo;
 import dev.blanc.Module;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -240,10 +239,9 @@ public final class Modules {
         private Integer rd, sd, blend;
         private Double eds;
         private Boolean shadows;
-        private ParticleStatus particles;
 
         public FpsBoost() {
-            super("FPS Boost", "Fast graphics, fewer particles and shadows for more FPS.", PERFORMANCE);
+            super("FPS Boost", "Lower render distance and no entity shadows for more FPS.", PERFORMANCE);
             loadEnabled(true); // on by default
         }
 
@@ -260,8 +258,6 @@ public final class Modules {
             o.entityShadows().set(false);
             blend = o.biomeBlendRadius().get();
             if (blend > 1) o.biomeBlendRadius().set(1);
-            particles = o.particles().get();
-            if (particles == ParticleStatus.ALL) o.particles().set(ParticleStatus.DECREASED);
             applied = true;
         }
 
@@ -273,7 +269,6 @@ public final class Modules {
             o.entityDistanceScaling().set(eds);
             o.entityShadows().set(shadows);
             o.biomeBlendRadius().set(blend);
-            o.particles().set(particles);
             applied = false;
         }
     }
