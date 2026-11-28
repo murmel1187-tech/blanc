@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "blanc",
+  "version": "${version}",
+  "name": "Blanc Client",
+  "description": "All-in-one client mod: black & white GUI, many toggleable mods. Open with Right Shift.",
+  "authors": ["Blanc"],
+  "license": "MIT",
+  "icon": "assets/blanc/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.blanc.BlancClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
